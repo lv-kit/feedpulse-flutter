@@ -57,13 +57,15 @@ FeedpulseTargetData? resolveTargetAt({
   final leafElement = elements[hit.firstWhere(elements.containsKey)]!;
 
   // 入力欄の上ならラベルは一切返さない。
-  final sensitive = _hasEditableAncestor(leafElement) ||
+  final sensitive =
+      _hasEditableAncestor(leafElement) ||
       _hasEditableAncestor(chosenElement) ||
       (explicit != null && _containsEditable(chosenElement));
 
   String? label;
   final allowLabel =
-      !sensitive && !(explicit is RenderFeedpulseTarget && !explicit.includeLabel);
+      !sensitive &&
+      !(explicit is RenderFeedpulseTarget && !explicit.includeLabel);
   if (allowLabel) {
     label = _findLabel(chosenElement, deep: explicit != null);
     if (label == null && explicit == null) {
@@ -73,13 +75,13 @@ FeedpulseTargetData? resolveTargetAt({
 
   final maxPath = math.min(limits.maxPath, FeedpulseTargetLimits.serverMaxPath);
   final id = explicit is RenderFeedpulseTarget
-      ? sanitizeTargetString(
+      ? sanitizeTargetId(
           explicit.id,
           math.min(limits.maxId, FeedpulseTargetLimits.serverMaxId),
         )
       : null;
   final path = _buildPath(chosenElement, maxPath);
-  // サーバーは id も path も無い target を捨てる。
+  // id も path も無い target は送らない（SDK 独自の方針。サーバーは捨てない）。
   if (id == null && path == null) return null;
 
   return FeedpulseTargetData(
@@ -106,7 +108,8 @@ Map<RenderObject, Element> _elementsFor(
   final stack = <Element>[root];
   while (stack.isNotEmpty && found.length < wanted.length) {
     final element = stack.removeLast();
-    if (element is RenderObjectElement && wanted.contains(element.renderObject)) {
+    if (element is RenderObjectElement &&
+        wanted.contains(element.renderObject)) {
       found[element.renderObject] = element;
     }
     element.visitChildren(stack.add);
@@ -136,9 +139,10 @@ FeedpulseRect? _rectOf(RenderObject ro) {
     w: _round(ro.size.width),
     h: _round(ro.size.height),
   );
-  // サーバーは |値| > 1,000,000、w/h < 0、非有限の rect を含む target ごと捨てる。
+  // |値| > 1,000,000、w/h < 0、非有限の rect は送らない（SDK 独自の方針。サーバーは非有限値だけを捨てる）。
   const m = FeedpulseTargetLimits.serverMaxRectAbs;
-  final ok = rect.isFinite &&
+  final ok =
+      rect.isFinite &&
       rect.x.abs() <= m &&
       rect.y.abs() <= m &&
       rect.w.abs() <= m &&

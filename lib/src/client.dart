@@ -397,8 +397,8 @@ class FeedpulseClient {
     if (date != null) {
       try {
         _clockOffset = HttpDate.parse(date).difference(_now());
-      } on FormatException {
-        // Date が不正なら端末時刻を使う。
+      } on Exception {
+        // Date が不正（HttpException / FormatException）なら端末時刻を使う。
         _clockOffset = Duration.zero;
       }
     } else {
