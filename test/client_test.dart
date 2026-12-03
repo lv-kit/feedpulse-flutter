@@ -269,6 +269,18 @@ void main() {
       expect(h.server.to(sessionRoute), hasLength(2));
     });
 
+    test('Date ヘッダーが不正でも端末時刻で session を確立する', () async {
+      final base = fxResponse('session-ok-play-integrity');
+      final server = happyServer()
+        ..routes[sessionRoute] = [
+          FeedpulseResponse(base.status, {'date': 'not a date'}, base.body),
+        ];
+      final h = make(server: server);
+      await h.client.refreshConfig();
+      await h.client.refreshConfig();
+      expect(h.server.to(sessionRoute), hasLength(1));
+    });
+
     test('同時呼び出しでも session は 1 回だけ取る', () async {
       final h = make();
       await Future.wait([h.client.refreshConfig(), h.client.refreshConfig()]);
@@ -890,9 +902,11 @@ void main() {
       expect(validateFields(form, {'t': 'ab', 'e': 'x'}), {
         'e': FieldErrorCode.invalidEmail,
       });
-      expect(validateFields(form, {'t': 'ab', 'e': 'user@example-long.com'}), {
-        'e': FieldErrorCode.tooLong,
-      });
+      // email に maxLength は当てない（サーバーに規則が無い）。
+      expect(
+        validateFields(form, {'t': 'ab', 'e': 'user@example-long.com'}),
+        isEmpty,
+      );
       expect(
         validateFields(form, {'t': 'ab', 'e': ' user@example.com '}),
         isEmpty,
@@ -926,9 +940,15 @@ void main() {
       expect(validateFields(form, {'t': 'ab', 'c': 'a'}), {
         'c': FieldErrorCode.type,
       });
-      expect(validateFields(form, {'t': 'ab', 'zzz': 1}), {
-        'zzz': FieldErrorCode.type,
-      });
+      // 定義に無いキーはサーバーと同じく無視する。
+      expect(validateFields(form, {'t': 'ab', 'zzz': 1}), isEmpty);
+      expect(
+        validateFields(form, {
+          't': 'ab',
+          'c': {'a'},
+        }),
+        {'c': FieldErrorCode.type},
+      );
       expect(
         validateFields(form, {
           't': 'ab',
@@ -939,6 +959,49 @@ void main() {
         isEmpty,
       );
       expect(validateFields(form, {}), {'t': FieldErrorCode.required});
+    });
+
+    test('テキスト長は制御文字除去・trim の後で測り、既定上限を適用する', () {
+      // maxLength: 3 の短文。除去・trim 後は 3 文字なので通る。
+      expect(validateFields(form, {'t': ' a\u0000b\u0007c '}), isEmpty);
+      expect(validateFields(form, {'t': ' abcd '}), {
+        't': FieldErrorCode.tooLong,
+      });
+      // 制御文字だけなら除去後に空になり required。
+      expect(validateFields(form, {'t': '\u0000\u0001'}), {
+        't': FieldErrorCode.required,
+      });
+
+      const defaults = FeedpulseForm(
+        id: 'f',
+        slug: 's',
+        name: 'n',
+        type: 'bug',
+        version: 1,
+        allowTarget: false,
+        blocks: [
+          FeedpulseBlock(
+            id: 's',
+            type: 'short_text',
+            label: 's',
+            required: false,
+          ),
+          FeedpulseBlock(
+            id: 'l',
+            type: 'long_text',
+            label: 'l',
+            required: false,
+          ),
+        ],
+      );
+      expect(validateFields(defaults, {'s': 'a' * 200}), isEmpty);
+      expect(validateFields(defaults, {'s': 'a' * 201}), {
+        's': FieldErrorCode.tooLong,
+      });
+      expect(validateFields(defaults, {'l': 'a' * 5000}), isEmpty);
+      expect(validateFields(defaults, {'l': 'a' * 5001}), {
+        'l': FieldErrorCode.tooLong,
+      });
     });
   });
 }

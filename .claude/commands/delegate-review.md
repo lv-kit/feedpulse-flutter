@@ -70,4 +70,6 @@ Classify each issue by severity:
 - **Medium**: Reasonable concerns, performance suggestions, or fixes requiring manual work
 - **Low**: Discard silently (likely false positives, nitpicks, or insufficient context)
 
+Files that `ocr delegate preview` excludes (Markdown and other documents, unsupported extensions) cannot be reviewed by `ocr`. Read their diffs directly and review them yourself (factual errors, contradictions with the code or other docs, stale statements, broken links, reproducibility of procedures). Report them separately from the `ocr` targets and count them in `reviewed` / `skipped`; never treat excluded files as done without reviewing them.
+
 Automatically fix High and Medium issues that are safe and well-defined.

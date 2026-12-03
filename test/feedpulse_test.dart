@@ -60,6 +60,19 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('FeedpulseTarget の id は内部の連続空白を畳まない', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: _Harness(children: [
+        FeedpulseTarget(id: '  checkout  button  ', child: Text('購入する')),
+      ]),
+    ));
+    await startPick(tester);
+    await tester.tap(find.text('購入する'));
+    await tester.pump();
+    expect(done, isTrue);
+    expect(picked!.id, 'checkout  button');
+  });
+
   testWidgets('FeedpulseTarget の id が target.id に入る', (tester) async {
     var pressed = 0;
     await tester.pumpWidget(MaterialApp(
