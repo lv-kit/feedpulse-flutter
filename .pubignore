@@ -40,3 +40,4 @@ migrate_working_dir/
 /AGENTS.md
 /CLAUDE.md
 /RELEASING.md
+/e2e/

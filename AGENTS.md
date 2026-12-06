@@ -10,7 +10,8 @@ FeedPulse（Cloudflare Workers 上のフィードバック収集・配信 SaaS�
 - `lib/`: Dart の SDK 本体（公開 API は `lib/feedpulse.dart`、実装は `lib/src/`）
 - `test/`: `flutter_test` のテスト。`test/fixtures/contract.json` が API 契約 fixture（`client_test.dart` が読む）
 - `ios/`・`android/`: ネイティブ側のプラグイン（App Attest / Play Integrity、設定の保存。`pubspec.yaml` の `flutter.plugin` で宣言）。`analysis_options.yaml` は `ios/`・`android/` を解析対象から外している
-- `example/`: サンプルアプリ（`flutter pub get` は `example/` にも実行される）
+- `example/`: サンプルアプリ（`flutter pub get` は `example/` にも実行される。iOS の Runner を含む）
+- `e2e/`: `@e2e-dev/mobile` による example アプリの E2E（iOS シミュレーター）。手順は README の「E2E」。公開パッケージには含めない（`.pubignore`）
 
 ## 検証
 

@@ -119,3 +119,14 @@ dart pub publish --dry-run
 ```
 
 テストは web の契約 fixture（`test/fixtures/contract.json`。正本は feedpulse-web の `packages/shared/src/native/fixtures/`）を読み、HTTP とアプリ証明を差し替えて検証する。
+
+### E2E（iOS シミュレーター）
+
+`example/` アプリのピッカー操作を、`@e2e-dev/mobile` で iOS シミュレーターに対して検証する（`e2e/`。Node 22.22.3 以上と Xcode が必要）。Feedpulse のサーバーへ接続する「送信」は対象外。
+
+```bash
+cd example && flutter build ios --simulator && xcrun simctl install booted build/ios/iphonesimulator/Runner.app
+cd ../e2e && npm install && npm run test:e2e
+```
+
+複数のシミュレーターが起動しているときは、`E2E_IOS_DEVICE` にシミュレーターの名前か UDID を渡す。
