@@ -3,6 +3,14 @@
 - 送信に `context.app`（`version` / `build` / `environment` / `sdk`）を追加。`Feedpulse.configure` に任意の `appVersion` / `appBuild` / `environment` を追加（版は省略するとネイティブから自動取得）。`AppEnvironment` と `DevInsecureAttestor` に任意の引数 `appVersion` / `appBuild` を追加。
 - `RetryPolicy.maxRetries` の既定を 3 から 2 に変更。送信は初回と合わせて最大 3 回試行する（iOS と同じ）。
 - `validateFields` が `image` / `file` ブロックのアップロード ID（小文字 UUID の配列）の形式・重複・個数（`maxFiles`）を検証する（サーバーと同じ規則）。
+- **必要な Flutter の下限を 3.22.0 から 3.47.5 に変更。**
+- `validateFields` の規則をサーバーに揃える（定義に無いキーは無視、制御文字と前後の空白を除いた値で判定、文字数の既定上限など）。
+- 該当箇所ピッカー: `target.id` の上限を 128 にする。`screen` / `path` / `label` もサーバーの上限に切り詰める。自動生成する `path` に `ValueKey` の値を含めない。
+- セッションの期限を、応答の `Date` ヘッダーで端末の時刻のずれを補正して判定する。
+- 本文が JSON でない 429 を `rateLimited` として扱う。
+- ネイティブ実装が無い環境や応答が不正な場合は、`FeedpulseException` を返す。
+- 保存値の読み書きに失敗しても、次回の再試行と取得した設定の利用ができるように修正。
+- `configure` はホストが空の `baseUrl` を拒否する。
 
 ## 0.1.0
 
