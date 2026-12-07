@@ -60,7 +60,7 @@ try {
 
 ### 公開 API
 
-- `Feedpulse.configure({publicKey, baseUrl})` / `Feedpulse.identify(token)` / `Feedpulse.refreshConfig()` / `Feedpulse.submit({formId, fields, target, custom, idempotencyKey})`
+- `Feedpulse.configure({publicKey, baseUrl, appVersion, appBuild, environment})` / `Feedpulse.identify(token)` / `Feedpulse.refreshConfig()` / `Feedpulse.submit({formId, fields, target, custom, idempotencyKey})`
 - `FeedpulseClient`（`Feedpulse.client`）: 上記の本体。`config` / `lastError` / `loadCachedConfig()`
 - `FeedpulseConfig` / `FeedpulseForm` / `FeedpulseBlock` / `SubmitReceipt`
 - `FeedpulseException`（`code: FeedpulseErrorCode`、`httpStatus`、`fieldErrors`、`identityCode`、`retryAfterSeconds`）。`FeedpulseErrorCode` は契約のエラーコードと、SDK 側の `notConfigured` / `network` / `attestationUnavailable` / `unexpectedResponse`
@@ -72,6 +72,7 @@ try {
 - セッションは 900 秒有効。期限の 60 秒前に取り直し、`invalid_session` なら取り直して 1 回だけやり直す。challenge の期限切れも 1 回だけやり直す。
 - `submit` は同じ冪等キーで再送する。対象は通信失敗・429・5xx で、最大 3 回試行（初回 + 再送 2 回。待ち時間は 1 秒から倍々、429 は `Retry-After` を優先）。キーはアプリ側から渡すこともできる。
 - iOS は端末鍵 ID を UserDefaults に保存し、初回だけ attestation、以降は assertion を送る。サーバーが `attestation_failed` を返したら保存した鍵を捨てる。
+- 送信には `context.app`（`version` / `build` / `environment` / `sdk`）が付く。`version` / `build` はネイティブから読んだバイナリ版（iOS: `CFBundleShortVersionString` / `CFBundleVersion`、Android: `versionName` / `versionCode`）で、`configure` の `appVersion` / `appBuild` を指定するとそちらを優先する。`environment`（例: `production`）は自動検出せず、指定したときだけ送る。`sdk` は常に `flutter`。空の値は送らず、長さは 64 文字に切り詰める。
 - `Origin` ヘッダーは付けない。`X-FeedPulse-Platform` と `Authorization: Bearer` でネイティブ経路として扱われる。
 - 画像・ファイル添付は未対応。
 
