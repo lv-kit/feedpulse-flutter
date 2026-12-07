@@ -1,5 +1,5 @@
 PODS:
-  - feedpulse (0.1.0):
+  - feedpulse (0.2.0):
     - Flutter
   - Flutter (1.0.0)
 
@@ -14,7 +14,7 @@ EXTERNAL SOURCES:
     :path: Flutter
 
 SPEC CHECKSUMS:
-  feedpulse: fe4511678e83ac59a815f6c2f71fdd830f66eef5
+  feedpulse: aef18838a9ab49a840372c1651b9de0841de3a2a
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
 
 PODFILE CHECKSUM: 3ba3a73b1b12adcf321a227a745625fe0888cc82
