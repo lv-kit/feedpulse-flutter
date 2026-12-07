@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'feedpulse'
-  s.version          = '0.1.0'
+  s.version          = '0.2.0'
   s.summary          = 'Feedpulse Flutter SDK native side (App Attest).'
   s.description      = 'App attestation (DeviceCheck App Attest), device info and config storage for the Feedpulse Flutter SDK.'
   s.homepage         = 'https://github.com/lv-kit/feedpulse-flutter'

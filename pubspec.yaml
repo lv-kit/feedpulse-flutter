@@ -1,6 +1,6 @@
 name: feedpulse
 description: "Feedpulse Flutter SDK. Headless client: app attestation (App Attest / Play Integrity), config, validation, submit with retry, plus a widget target picker."
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/lv-kit/feedpulse-flutter
 issue_tracker: https://github.com/lv-kit/feedpulse-flutter/issues
 topics:
