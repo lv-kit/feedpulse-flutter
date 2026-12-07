@@ -126,6 +126,25 @@ void main() {
     expectValidTarget(t);
   });
 
+  testWidgets('path に ValueKey の値（個人データになりうる）を含めない', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: _Harness(children: [
+        Container(
+          key: const ValueKey('secret@example.com'),
+          child: const Text('ようこそ', key: ValueKey('user-42')),
+        ),
+      ]),
+    ));
+    await startPick(tester);
+    await tester.tap(find.text('ようこそ'));
+    await tester.pump();
+
+    final path = picked!.path!;
+    expect(path, isNot(contains('secret@example.com')));
+    expect(path, isNot(contains('user-42')));
+    expect(path, isNot(contains('[')));
+  });
+
   testWidgets('Semantics ラベルを使う', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: _Harness(children: [
@@ -328,6 +347,19 @@ void main() {
       expect(t.screen!.length, 512);
       expect(t.path!.length, lessThanOrEqualTo(512));
       expect(t.platform, 'flutter');
+    });
+
+    test('toJson は screen / path / label もサーバー上限に切り詰める', () {
+      final json = FeedpulseTargetData(
+        screen: 's' * 600,
+        id: 'i' * 300,
+        path: 'p' * 600,
+        label: 'l' * 300,
+      ).toJson();
+      expect((json['screen']! as String).length, 512);
+      expect((json['id']! as String).length, 128);
+      expect((json['path']! as String).length, 512);
+      expect((json['label']! as String).length, 200);
     });
 
     test('UTF-16 長で切る（サロゲートペアを割らない）', () {

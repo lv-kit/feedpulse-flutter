@@ -453,16 +453,19 @@ class FeedpulseClient {
       headers['X-FeedPulse-Platform'] = env.platform;
       headers['Authorization'] = 'Bearer $token';
     }
+    final Uri uri;
+    try {
+      uri = Uri.parse('$_base$pathAndQuery');
+    } on FormatException catch (e) {
+      throw FeedpulseException(
+        FeedpulseErrorCode.notConfigured,
+        message: 'baseUrl が不正',
+        cause: e,
+      );
+    }
     final FeedpulseResponse res;
     try {
-      res = await _transport.send(
-        FeedpulseRequest(
-          method,
-          Uri.parse('$_base$pathAndQuery'),
-          headers,
-          body,
-        ),
-      );
+      res = await _transport.send(FeedpulseRequest(method, uri, headers, body));
     } on IOException catch (e) {
       throw FeedpulseException(
         FeedpulseErrorCode.network,
@@ -494,7 +497,9 @@ class FeedpulseClient {
     } catch (_) {}
     final code =
         FeedpulseErrorCode.fromWire(json?['error']) ??
-        (res.status >= 500
+        (res.status == 429
+            ? FeedpulseErrorCode.rateLimited
+            : res.status >= 500
             ? FeedpulseErrorCode.internal
             : FeedpulseErrorCode.unexpectedResponse);
     final fields = <String, FieldErrorCode>{};

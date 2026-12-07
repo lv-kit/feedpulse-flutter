@@ -34,12 +34,24 @@ class FeedpulseTargetData {
   /// `context.auto.target` にそのまま載せられる JSON。null の項目は含めない。
   Map<String, Object?> toJson() {
     final sanitizedId = sanitizeTargetId(id);
+    final sanitizedScreen = sanitizeTargetString(
+      screen,
+      FeedpulseTargetLimits.serverMaxScreen,
+    );
+    final sanitizedPath = sanitizeTargetString(
+      path,
+      FeedpulseTargetLimits.serverMaxPath,
+    );
+    final sanitizedLabel = sanitizeTargetString(
+      label,
+      FeedpulseTargetLimits.serverMaxLabel,
+    );
     final result = <String, Object?>{
-    'platform': platform,
-    if (screen != null) 'screen': screen,
-    if (path != null) 'path': path,
-    if (rect != null) 'rect': rect!.toJson(),
-    if (label != null) 'label': label,
+      'platform': platform,
+      'screen': ?sanitizedScreen,
+      'path': ?sanitizedPath,
+      if (rect != null) 'rect': rect!.toJson(),
+      'label': ?sanitizedLabel,
     };
     if (sanitizedId != null) result['id'] = sanitizedId;
     return result;
