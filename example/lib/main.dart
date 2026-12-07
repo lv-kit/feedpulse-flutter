@@ -28,7 +28,27 @@ class _HomePageState extends State<HomePage> {
   FeedpulseTargetData? _target;
 
   Future<void> _pick() async {
-    final target = await _picker.pick(context);
+    final future = _picker.pick(context);
+    // 選択中は全画面のオーバーレイが画面内のタップを奪うため、キャンセルは
+    // その上に重ねたボタンで受ける。
+    final cancel = OverlayEntry(
+      builder: (_) => Positioned(
+        left: 0,
+        right: 0,
+        bottom: 32,
+        child: Center(
+          child: FilledButton(
+            onPressed: _picker.cancel,
+            child: const Text('キャンセル'),
+          ),
+        ),
+      ),
+    );
+    Overlay.of(context, rootOverlay: true).insert(cancel);
+    final target = await future;
+    cancel.remove();
+    cancel.dispose();
+    if (!mounted) return;
     setState(() {
       _target = target;
       _result = target == null ? 'キャンセル' : '${target.toJson()}';
@@ -74,7 +94,6 @@ class _HomePageState extends State<HomePage> {
           ),
           const SizedBox(height: 16),
           OutlinedButton(onPressed: _pick, child: const Text('該当箇所を選ぶ')),
-          TextButton(onPressed: _picker.cancel, child: const Text('キャンセル')),
           FilledButton(onPressed: _send, child: const Text('送信')),
           const SizedBox(height: 16),
           Text(_result),

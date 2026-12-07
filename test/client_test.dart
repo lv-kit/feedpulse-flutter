@@ -638,6 +638,41 @@ void main() {
       expect(calls[0].json['idempotencyKey'], calls[1].json['idempotencyKey']);
     });
 
+    test('本文が JSON でない 429 も rateLimited（Retry-After を尊重）', () async {
+      final server = happyServer()
+        ..routes[submitRoute] = [
+          FeedpulseResponse(429, {'retry-after': '7'}, 'Too Many Requests'),
+          fxResponse('submit-ok'),
+        ];
+      final h = make(server: server);
+      await h.client.submit(
+        formId: formId,
+        fields: {'title': 't', 'severity': 'low'},
+      );
+      expect(h.sleeps, [const Duration(seconds: 7)]);
+    });
+
+    test('不正な baseUrl は unexpectedResponse（UTF-8 エラー）にならない', () async {
+      final h = make();
+      final bad = FeedpulseClient(
+        publicKey: 'pk_example',
+        baseUrl: 'https://ingest.example.test:bad/',
+        attestor: h.attestor,
+        transport: h.server,
+        store: MemoryConfigStore(),
+      );
+      await expectLater(
+        bad.refreshConfig(),
+        throwsA(
+          isA<FeedpulseException>().having(
+            (e) => e.code,
+            'code',
+            FeedpulseErrorCode.notConfigured,
+          ),
+        ),
+      );
+    });
+
     test('通信失敗・5xx は指数バックオフで再送、上限で例外', () async {
       final server = happyServer()
         ..routes[submitRoute] = [
@@ -727,6 +762,13 @@ void main() {
   });
 
   group('Feedpulse.configure', () {
+    test('ホストが空の baseUrl は拒否', () {
+      expect(
+        () => Feedpulse.configure(publicKey: 'pk_x', baseUrl: 'https://'),
+        throwsA(isA<FeedpulseException>()),
+      );
+    });
+
     test('publicKey 空・http の本番 URL は拒否、localhost の http は許可', () {
       expect(
         () => Feedpulse.configure(publicKey: ' '),
@@ -817,6 +859,44 @@ void main() {
     });
 
     test('プラグイン未登録でも attest は attestationUnavailable', () async {
+      await expectLater(
+        NativeAppAttestor().attest('c'),
+        throwsA(
+          isA<FeedpulseException>().having(
+            (e) => e.code,
+            'code',
+            FeedpulseErrorCode.attestationUnavailable,
+          ),
+        ),
+      );
+    });
+
+    test('environment / attest の応答が null や型違いでも FeedpulseException', () async {
+      for (final reply in <Object?>[
+        null,
+        <String, Object?>{
+          'platform': 1,
+          'appId': 'a',
+          'os': 'o',
+          'timezone': 't',
+        },
+        <String, Object?>{'platform': 'ios'},
+      ]) {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(ch, (c) async => reply);
+        await expectLater(
+          NativeAppAttestor().environment(),
+          throwsA(
+            isA<FeedpulseException>().having(
+              (e) => e.code,
+              'code',
+              FeedpulseErrorCode.attestationUnavailable,
+            ),
+          ),
+        );
+      }
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(ch, (c) async => null);
       await expectLater(
         NativeAppAttestor().attest('c'),
         throwsA(

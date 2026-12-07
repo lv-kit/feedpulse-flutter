@@ -9,7 +9,6 @@ test('起動直後は未選択で、操作できるボタンが表示される',
 
   await expect(screen.getByText('（未選択）')).toBeVisible();
   await expect(screen.getByRole('button', '該当箇所を選ぶ')).toBeVisible();
-  await expect(screen.getByRole('button', 'キャンセル')).toBeVisible();
   await expect(screen.getByRole('button', '送信')).toBeVisible();
 });
 
@@ -37,5 +36,5 @@ test('選択中にキャンセルすると、結果がキャンセルになる',
   await screen.getByRole('button', '該当箇所を選ぶ').tap();
   await screen.getByRole('button', 'キャンセル').tap();
 
-  await expect(screen.getByText('（未選択）')).not.toBeVisible();
+  await expect(screen.getByText('キャンセル')).toBeVisible();
 });

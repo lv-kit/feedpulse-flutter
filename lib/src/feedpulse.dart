@@ -35,6 +35,7 @@ abstract final class Feedpulse {
         uri != null &&
         const {'localhost', '127.0.0.1', '10.0.2.2'}.contains(uri.host);
     if (uri == null ||
+        uri.host.isEmpty ||
         !(uri.scheme == 'https' || (uri.scheme == 'http' && local))) {
       throw const FeedpulseException(
         FeedpulseErrorCode.notConfigured,

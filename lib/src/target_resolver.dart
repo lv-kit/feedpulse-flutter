@@ -214,20 +214,9 @@ String? _labelFromAncestors(Element start) {
   return found;
 }
 
-String? _keyTag(Widget widget) {
-  final key = widget.key;
-  if (key is ValueKey) {
-    final v = key.value;
-    if (v is String || v is num) return '$v';
-  }
-  return null;
-}
-
-String _typeName(Widget widget) {
-  final name = widget.runtimeType.toString();
-  final tag = _keyTag(widget);
-  return tag == null ? name : '$name[$tag]';
-}
+/// パスに載せるのは型名だけ。`ValueKey` の値はユーザーデータ（メールアドレス等）を
+/// 含みうるため送らない（ios / android のパスもクラス名と位置だけ）。
+String _typeName(Widget widget) => widget.runtimeType.toString();
 
 String? _buildPath(Element chosen, int max) {
   final names = <String>[];
@@ -235,8 +224,7 @@ String? _buildPath(Element chosen, int max) {
     final w = e.widget;
     final isComponent = e is ComponentElement;
     final isPrivate = w.runtimeType.toString().startsWith('_');
-    final tagged = _keyTag(w) != null;
-    if (isComponent && (!isPrivate || tagged)) names.add(_typeName(w));
+    if (isComponent && !isPrivate) names.add(_typeName(w));
     return names.length < 6;
   });
   final parts = [...names.reversed, _typeName(chosen.widget)];

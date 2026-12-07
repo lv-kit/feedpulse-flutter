@@ -56,16 +56,31 @@ class NativeAppAttestor implements AppAttestor {
   Future<AppEnvironment> environment() async {
     try {
       final m = await channel.invokeMapMethod<String, Object?>('environment');
+      final platform = m?['platform'];
+      final appId = m?['appId'];
+      final os = m?['os'];
+      final timezone = m?['timezone'];
+      if (platform is! String ||
+          appId is! String ||
+          os is! String ||
+          timezone is! String) {
+        throw const FeedpulseException(
+          FeedpulseErrorCode.attestationUnavailable,
+          message: 'environment の応答が不正',
+        );
+      }
       return AppEnvironment(
-        platform: m!['platform']! as String,
-        appId: m['appId']! as String,
-        os: m['os']! as String,
-        timezone: m['timezone']! as String,
+        platform: platform,
+        appId: appId,
+        os: os,
+        timezone: timezone,
       );
     } on PlatformException catch (e) {
       throw _unavailable(e);
     } on MissingPluginException catch (e) {
       throw _noNative(e);
+    } on TypeError catch (e) {
+      throw _badReply(e);
     }
   }
 
@@ -75,11 +90,19 @@ class NativeAppAttestor implements AppAttestor {
       final m = await channel.invokeMapMethod<String, Object?>('attest', {
         'challenge': challenge,
       });
-      return m!;
+      if (m == null) {
+        throw const FeedpulseException(
+          FeedpulseErrorCode.attestationUnavailable,
+          message: 'attest の応答が空',
+        );
+      }
+      return m;
     } on PlatformException catch (e) {
       throw _unavailable(e);
     } on MissingPluginException catch (e) {
       throw _noNative(e);
+    } on TypeError catch (e) {
+      throw _badReply(e);
     }
   }
 
@@ -108,6 +131,12 @@ class NativeAppAttestor implements AppAttestor {
   FeedpulseException _noNative(MissingPluginException e) => FeedpulseException(
     FeedpulseErrorCode.attestationUnavailable,
     message: 'この環境はネイティブ実装が無い（iOS / Android のみ対応）: ${e.message}',
+    cause: e,
+  );
+
+  FeedpulseException _badReply(Object e) => FeedpulseException(
+    FeedpulseErrorCode.attestationUnavailable,
+    message: 'ネイティブ実装の応答が不正',
     cause: e,
   );
 
