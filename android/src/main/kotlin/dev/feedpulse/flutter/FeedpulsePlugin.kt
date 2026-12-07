@@ -1,6 +1,7 @@
 package dev.feedpulse.flutter
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import com.google.android.play.core.integrity.IntegrityManagerFactory
 import com.google.android.play.core.integrity.IntegrityTokenRequest
@@ -29,14 +30,37 @@ class FeedpulsePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "environment" -> result.success(
-                mapOf(
+            "environment" -> {
+                val info = try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        context.packageManager.getPackageInfo(
+                            context.packageName,
+                            PackageManager.PackageInfoFlags.of(0),
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        context.packageManager.getPackageInfo(context.packageName, 0)
+                    }
+                } catch (e: Exception) {
+                    null
+                }
+                val env = mutableMapOf<String, Any>(
                     "platform" to "android",
                     "appId" to context.packageName,
                     "os" to "Android ${Build.VERSION.RELEASE}",
                     "timezone" to TimeZone.getDefault().id,
-                ),
-            )
+                )
+                info?.versionName?.let { env["appVersion"] = it }
+                if (info != null) {
+                    env["appBuild"] = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        info.longVersionCode.toString()
+                    } else {
+                        @Suppress("DEPRECATION")
+                        info.versionCode.toString()
+                    }
+                }
+                result.success(env)
+            }
             "attest" -> {
                 val challenge = call.argument<String>("challenge")
                 if (challenge == null) {

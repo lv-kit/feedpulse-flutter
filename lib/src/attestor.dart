@@ -9,6 +9,8 @@ class AppEnvironment {
     required this.appId,
     required this.os,
     required this.timezone,
+    this.appVersion,
+    this.appBuild,
   });
 
   /// `ios` または `android`。
@@ -22,6 +24,12 @@ class AppEnvironment {
 
   /// IANA タイムゾーン名。
   final String timezone;
+
+  /// アプリのバイナリ版（iOS: CFBundleShortVersionString、Android: versionName）。取れなければ null。
+  final String? appVersion;
+
+  /// アプリのビルド番号（iOS: CFBundleVersion、Android: versionCode）。取れなければ null。
+  final String? appBuild;
 }
 
 /// アプリ証明の取得を抽象化する。既定は [NativeAppAttestor]
@@ -74,6 +82,8 @@ class NativeAppAttestor implements AppAttestor {
         appId: appId,
         os: os,
         timezone: timezone,
+        appVersion: _optionalString(m?['appVersion']),
+        appBuild: _optionalString(m?['appBuild']),
       );
     } on PlatformException catch (e) {
       throw _unavailable(e);
@@ -147,6 +157,9 @@ class NativeAppAttestor implements AppAttestor {
   );
 }
 
+String? _optionalString(Object? v) =>
+    v is String && v.trim().isNotEmpty ? v : null;
+
 /// ローカル開発専用。サーバーが `NATIVE_ATTEST_INSECURE_DEV=true`（`env.dev`）のときだけ通る。
 /// 本番では `attestation_failed` になる。
 class DevInsecureAttestor implements AppAttestor {
@@ -155,12 +168,16 @@ class DevInsecureAttestor implements AppAttestor {
     required this.appId,
     this.os = 'dev',
     this.timezone = 'UTC',
+    this.appVersion,
+    this.appBuild,
   });
 
   final String platform;
   final String appId;
   final String os;
   final String timezone;
+  final String? appVersion;
+  final String? appBuild;
 
   @override
   Future<AppEnvironment> environment() async => AppEnvironment(
@@ -168,6 +185,8 @@ class DevInsecureAttestor implements AppAttestor {
     appId: appId,
     os: os,
     timezone: timezone,
+    appVersion: appVersion,
+    appBuild: appBuild,
   );
 
   @override

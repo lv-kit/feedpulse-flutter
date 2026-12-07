@@ -45,8 +45,15 @@ FeedpulseResponse fxResponse(String name) {
 }
 
 class FakeAttestor implements AppAttestor {
-  FakeAttestor(this.platform, this.attestation);
+  FakeAttestor(
+    this.platform,
+    this.attestation, {
+    this.appVersion,
+    this.appBuild,
+  });
   final String platform;
+  final String? appVersion;
+  final String? appBuild;
   Map<String, Object?> attestation;
   int attests = 0;
   int resets = 0;
@@ -59,6 +66,8 @@ class FakeAttestor implements AppAttestor {
     appId: 'com.example.app',
     os: platform == 'ios' ? 'iOS 18.1' : 'Android 15',
     timezone: 'Asia/Tokyo',
+    appVersion: appVersion,
+    appBuild: appBuild,
   );
 
   @override
@@ -135,6 +144,9 @@ make({
   FakeAttestor? attestor,
   MemoryConfigStore? store,
   String? Function()? keys,
+  String? appVersion,
+  String? appBuild,
+  String? environment,
 }) {
   final s = server ?? happyServer();
   final a =
@@ -153,6 +165,9 @@ make({
     attestor: a,
     transport: s,
     store: st,
+    appVersion: appVersion,
+    appBuild: appBuild,
+    environment: environment,
     now: () => t,
     sleep: (d) async => sleeps.add(d),
     newIdempotencyKey: () => 'k3FvQ2mT9xLw8Rz${n++}',
@@ -458,6 +473,65 @@ void main() {
       expect(auto['locale'], isA<String>());
       expect(c.request.headers['Content-Type'], 'application/json');
       expect(c.request.headers['X-FeedPulse-Platform'], 'android');
+    });
+
+    Map<String, Object?> appOf(FakeServer server) =>
+        ((server.to(submitRoute).single.json['context'] as Map)['app'] as Map)
+            .cast<String, Object?>();
+
+    test(
+      'submit-ok-app-info: ネイティブの版と environment が context.app に載る',
+      () async {
+        final h = make(
+          attestor: FakeAttestor(
+            'android',
+            {'type': 'play_integrity', 'token': 'integrity-token'},
+            appVersion: '1.1.0',
+            appBuild: '45',
+          ),
+          environment: 'production',
+        );
+        await h.client.submit(
+          formId: formId,
+          fields: {'title': 'アプリが起動しない', 'severity': 'high'},
+        );
+        final expected = Map<String, Object?>.from(
+          req('submit-ok-app-info')['body']! as Map,
+        );
+        (expected['context'] as Map)['auto'] = {'os': 'Android 15'};
+        expectBodyMatches(expected, h.server.to(submitRoute).single.json);
+        expect(appOf(h.server), ({
+          'version': '1.1.0',
+          'build': '45',
+          'environment': 'production',
+          'sdk': 'flutter',
+        }));
+      },
+    );
+
+    test('appVersion / appBuild の指定はネイティブの値より優先する', () async {
+      final h = make(
+        attestor: FakeAttestor(
+          'android',
+          {'type': 'play_integrity', 'token': 'integrity-token'},
+          appVersion: '1.1.0',
+          appBuild: '45',
+        ),
+        appVersion: '2.0.0-beta.1',
+        appBuild: '7',
+      );
+      await h.client.submit(formId: formId, fields: fields);
+      expect(appOf(h.server), {
+        'version': '2.0.0-beta.1',
+        'build': '7',
+        'sdk': 'flutter',
+      });
+    });
+
+    test('版も environment も無ければ sdk だけを送り、空文字のキーは送らない', () async {
+      final h = make(appVersion: '  ', environment: '');
+      await h.client.submit(formId: formId, fields: fields);
+      expect(appOf(h.server), {'sdk': 'flutter'});
     });
 
     test('冪等キーは自動生成され契約の形式、不正な指定は送らず例外', () async {

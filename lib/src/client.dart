@@ -44,6 +44,8 @@ class _Session {
   final int expiresAtSeconds;
 }
 
+const _appValueMaxLength = 64;
+
 /// Feedpulse のヘッドレスクライアント。通常は `Feedpulse.configure` で作る。
 ///
 /// 失敗は [FeedpulseException]。
@@ -55,6 +57,9 @@ class FeedpulseClient {
     FeedpulseTransport? transport,
     ConfigStore? store,
     this.retryPolicy = const RetryPolicy(),
+    this.appVersion,
+    this.appBuild,
+    this.environment,
     DateTime Function()? now,
     Future<void> Function(Duration)? sleep,
     String Function()? newIdempotencyKey,
@@ -73,6 +78,15 @@ class FeedpulseClient {
   final String publicKey;
   final String baseUrl;
   final RetryPolicy retryPolicy;
+
+  /// `context.app.version` の上書き。指定があればネイティブから読んだ値より優先する。
+  final String? appVersion;
+
+  /// `context.app.build` の上書き。指定があればネイティブから読んだ値より優先する。
+  final String? appBuild;
+
+  /// `context.app.environment`（例: `production` / `staging`）。自動検出はせず、指定時だけ送る。
+  final String? environment;
   final AppAttestor _attestor;
   final FeedpulseTransport _transport;
   final ConfigStore _store;
@@ -263,8 +277,10 @@ class FeedpulseClient {
     final env = await _environment();
     final auto = <String, Object?>{..._deviceContext(env)};
     if (target != null && form.allowTarget) auto['target'] = target.toJson();
+    final app = _appContext(env);
     final context = <String, Object?>{
       'auto': auto,
+      if (app.isNotEmpty) 'app': app,
       if (custom != null && custom.isNotEmpty) 'custom': custom,
       if (_identityToken != null) 'identity': _identityToken,
     };
@@ -519,6 +535,31 @@ class FeedpulseClient {
       identityCode: idCode is String && idCode.isNotEmpty ? idCode : null,
       retryAfterSeconds: retry != null && retry >= 0 ? retry : null,
     );
+  }
+
+  /// `context.app`。値が空のキーは載せない。sdk は常に `flutter`。
+  Map<String, Object?> _appContext(AppEnvironment env) {
+    String? pick(String? override, String? detected) {
+      for (final v in [override, detected]) {
+        final t = v?.trim() ?? '';
+        if (t.isNotEmpty) {
+          return t.length > _appValueMaxLength
+              ? t.substring(0, _appValueMaxLength)
+              : t;
+        }
+      }
+      return null;
+    }
+
+    final version = pick(appVersion, env.appVersion);
+    final build = pick(appBuild, env.appBuild);
+    final environment = pick(this.environment, null);
+    return {
+      'version': ?version,
+      'build': ?build,
+      'environment': ?environment,
+      'sdk': 'flutter',
+    };
   }
 
   Map<String, Object?> _parseObject(String text) {

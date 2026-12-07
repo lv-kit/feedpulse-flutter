@@ -18,12 +18,19 @@ public class FeedpulsePlugin: NSObject, FlutterPlugin {
         let args = call.arguments as? [String: Any]
         switch call.method {
         case "environment":
-            result([
+            var env: [String: Any] = [
                 "platform": "ios",
                 "appId": Bundle.main.bundleIdentifier ?? "",
                 "os": "iOS \(UIDevice.current.systemVersion)",
                 "timezone": TimeZone.current.identifier,
-            ])
+            ]
+            if let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                env["appVersion"] = v
+            }
+            if let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+                env["appBuild"] = b
+            }
+            result(env)
         case "attest":
             guard let challenge = args?["challenge"] as? String else {
                 result(FlutterError(code: "bad_args", message: "challenge が無い", details: nil))

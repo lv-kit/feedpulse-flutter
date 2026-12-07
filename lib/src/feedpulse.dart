@@ -16,6 +16,10 @@ abstract final class Feedpulse {
   /// SDK を初期化する。アプリ起動時に 1 回呼ぶ。再度呼ぶと置き換わる。
   /// 通信は最初の [refreshConfig] / [submit] で始まる。
   ///
+  /// [appVersion] / [appBuild] は `context.app` に載せるアプリの版。省略するとネイティブから
+  /// 読んだバイナリ版（iOS: CFBundleShortVersionString / CFBundleVersion、Android: versionName / versionCode）を使う。
+  /// [environment]（例: `production`）は指定したときだけ送る。
+  ///
   /// [attestor] / [transport] / [store] は主にテスト用の差し替え口。
   static FeedpulseClient configure({
     required String publicKey,
@@ -23,6 +27,9 @@ abstract final class Feedpulse {
     AppAttestor? attestor,
     FeedpulseTransport? transport,
     ConfigStore? store,
+    String? appVersion,
+    String? appBuild,
+    String? environment,
   }) {
     if (publicKey.trim().isEmpty) {
       throw const FeedpulseException(
@@ -49,6 +56,9 @@ abstract final class Feedpulse {
       attestor: attestor,
       transport: transport,
       store: store,
+      appVersion: appVersion,
+      appBuild: appBuild,
+      environment: environment,
     );
   }
 
