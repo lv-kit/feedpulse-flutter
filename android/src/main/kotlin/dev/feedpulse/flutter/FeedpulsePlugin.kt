@@ -1,6 +1,7 @@
 package dev.feedpulse.flutter
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import com.google.android.play.core.integrity.IntegrityManagerFactory
 import com.google.android.play.core.integrity.IntegrityTokenRequest
@@ -31,7 +32,15 @@ class FeedpulsePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         when (call.method) {
             "environment" -> {
                 val info = try {
-                    context.packageManager.getPackageInfo(context.packageName, 0)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        context.packageManager.getPackageInfo(
+                            context.packageName,
+                            PackageManager.PackageInfoFlags.of(0),
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        context.packageManager.getPackageInfo(context.packageName, 0)
+                    }
                 } catch (e: Exception) {
                     null
                 }

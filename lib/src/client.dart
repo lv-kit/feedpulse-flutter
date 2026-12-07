@@ -44,11 +44,11 @@ class _Session {
   final int expiresAtSeconds;
 }
 
+const _appValueMaxLength = 64;
+
 /// Feedpulse のヘッドレスクライアント。通常は `Feedpulse.configure` で作る。
 ///
 /// 失敗は [FeedpulseException]。
-const _appValueMaxLength = 64;
-
 class FeedpulseClient {
   FeedpulseClient({
     required this.publicKey,
