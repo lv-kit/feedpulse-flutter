@@ -15,7 +15,7 @@ import 'transport.dart';
 /// 再送の設定。待ち時間は `baseDelay * 2^回数`。429 の `Retry-After` があればそちらを優先（[maxDelay] で頭打ち）。
 class RetryPolicy {
   const RetryPolicy({
-    this.maxRetries = 3,
+    this.maxRetries = 2,
     this.baseDelay = const Duration(seconds: 1),
     this.maxDelay = const Duration(seconds: 120),
   });

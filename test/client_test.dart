@@ -706,7 +706,7 @@ void main() {
           ),
         ),
       );
-      expect(always.to(submitRoute), hasLength(4)); // 初回 + 3 回
+      expect(always.to(submitRoute), hasLength(3)); // 初回 + 2 回
     });
 
     test('再送しないエラー（4xx）は 1 回で例外', () async {
@@ -974,6 +974,54 @@ void main() {
         ),
       ],
     );
+
+    test('image / file はアップロード ID（UUID）の形式・重複・個数を見る', () {
+      const u1 = '11111111-1111-4111-8111-111111111111';
+      const u2 = '22222222-2222-4222-8222-222222222222';
+      const u3 = '33333333-3333-4333-8333-333333333333';
+      const upload = FeedpulseForm(
+        id: 'f',
+        slug: 's',
+        name: 'n',
+        type: 'bug',
+        version: 1,
+        allowTarget: false,
+        blocks: [
+          FeedpulseBlock(
+            id: 'u',
+            type: 'file',
+            label: 'u',
+            required: false,
+            maxFiles: 2,
+          ),
+        ],
+      );
+      expect(validateFields(upload, {'u': u1}), {'u': FieldErrorCode.type});
+      expect(
+        validateFields(upload, {
+          'u': ['nope'],
+        }),
+        {'u': FieldErrorCode.invalidUpload},
+      );
+      expect(
+        validateFields(upload, {
+          'u': [u1, u1],
+        }),
+        {'u': FieldErrorCode.invalidUpload},
+      );
+      expect(
+        validateFields(upload, {
+          'u': [u1, u2, u3],
+        }),
+        {'u': FieldErrorCode.tooManyFiles},
+      );
+      expect(
+        validateFields(upload, {
+          'u': [u1, u2],
+        }),
+        isEmpty,
+      );
+    });
 
     test('各種別のエラー', () {
       expect(validateFields(form, {'t': 'abcd'}), {
