@@ -1,3 +1,8 @@
+## Unreleased
+
+- `RetryPolicy.maxRetries` の既定を 3 から 2 に変更。送信は初回と合わせて最大 3 回試行する（iOS と同じ）。
+- `validateFields` が `image` / `file` ブロックのアップロード ID（小文字 UUID の配列）の形式・重複・個数（`maxFiles`）を検証する（サーバーと同じ規則）。
+
 ## 0.1.0
 
 - SDK 本体を追加: `Feedpulse.configure` / `refreshConfig` / `submit` / `identify`、`FeedpulseException`（契約のエラーコード）。

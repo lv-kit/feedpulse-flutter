@@ -65,12 +65,12 @@ try {
 - `FeedpulseConfig` / `FeedpulseForm` / `FeedpulseBlock` / `SubmitReceipt`
 - `FeedpulseException`（`code: FeedpulseErrorCode`、`httpStatus`、`fieldErrors`、`identityCode`、`retryAfterSeconds`）。`FeedpulseErrorCode` は契約のエラーコードと、SDK 側の `notConfigured` / `network` / `attestationUnavailable` / `unexpectedResponse`
 - 差し替え口: `AppAttestor`（既定は `NativeAppAttestor`。`DevInsecureAttestor` はローカル開発サーバー専用）、`FeedpulseTransport`、`ConfigStore`
-- `validateFields(form, fields)`: 入力検証。値の型は short_text / long_text / email / select / radio = `String`、number / rating = `num`、checkbox = `List<String>`。image / file は未対応
+- `validateFields(form, fields)`: 入力検証。値の型は short_text / long_text / email / select / radio = `String`、number / rating = `num`、checkbox = `List<String>`。image / file は添付のアップロードに未対応で、値はアップロード ID（小文字 UUID）の `List<String>`。形式・重複・個数（`maxFiles`）だけを検証する（ファイルの中身・サイズ・種別はサーバーが判定）。
 
 ### 挙動
 
 - セッションは 900 秒有効。期限の 60 秒前に取り直し、`invalid_session` なら取り直して 1 回だけやり直す。challenge の期限切れも 1 回だけやり直す。
-- `submit` は同じ冪等キーで再送する。対象は通信失敗・429・5xx で、最大 3 回（1 秒から倍々、429 は `Retry-After` を優先）。キーはアプリ側から渡すこともできる。
+- `submit` は同じ冪等キーで再送する。対象は通信失敗・429・5xx で、最大 3 回試行（初回 + 再送 2 回。待ち時間は 1 秒から倍々、429 は `Retry-After` を優先）。キーはアプリ側から渡すこともできる。
 - iOS は端末鍵 ID を UserDefaults に保存し、初回だけ attestation、以降は assertion を送る。サーバーが `attestation_failed` を返したら保存した鍵を捨てる。
 - `Origin` ヘッダーは付けない。`X-FeedPulse-Platform` と `Authorization: Bearer` でネイティブ経路として扱われる。
 - 画像・ファイル添付は未対応。

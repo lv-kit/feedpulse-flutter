@@ -7,6 +7,10 @@ final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 final _controlAll = RegExp(r'[\x00-\x1f\x7f]');
 final _controlKeepWhitespace = RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]');
 
+final _uuid = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+);
+
 const _defaultShortMax = 200;
 const _defaultLongMax = 5000;
 const _emailMax = 254;
@@ -17,14 +21,14 @@ const _emailMax = 254;
 ///
 /// 値の型: short_text / long_text / email / select / radio = String、
 /// number / rating = num、checkbox = `List<String>`（`Set` 等は type エラー）。
-/// image / file は未対応（検証しない。送信もしない）。
+/// image / file は添付のアップロードに未対応で、値はアップロード ID（小文字 UUID）の `List<String>`。
+/// 形式・重複・個数だけを見る（ファイルの中身・サイズ・種別の判定はサーバー）。
 Map<String, FieldErrorCode> validateFields(
   FeedpulseForm form,
   Map<String, Object?> fields,
 ) {
   final errors = <String, FieldErrorCode>{};
   for (final b in form.blocks) {
-    if (b.type == 'image' || b.type == 'file') continue;
     final v = fields[b.id];
     if (_isEmpty(v)) {
       if (b.required) errors[b.id] = FieldErrorCode.required;
@@ -103,6 +107,17 @@ FieldErrorCode? _check(FeedpulseBlock b, Object v) {
         }
       }
       return null;
+    case 'image':
+    case 'file':
+      if (v is! List) return FieldErrorCode.type;
+      if (v.any((x) => x is! String || !_uuid.hasMatch(x)) ||
+          v.toSet().length != v.length) {
+        return FieldErrorCode.invalidUpload;
+      }
+      final maxFiles = b.maxFiles;
+      return maxFiles != null && v.length > maxFiles
+          ? FieldErrorCode.tooManyFiles
+          : null;
     default:
       return null;
   }
