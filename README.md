@@ -43,7 +43,11 @@ Feedpulse.identify(jwtFromYourBackend); // null で解除
 try {
   final receipt = await Feedpulse.submit(
     formId: form.id,
-    fields: {'title': 'ログインできない', 'severity': 'high'},
+    // キーは項目定義のブロック ID（`b_` + 英数字 8 文字）。ラベルはフォームの定義に合わせる。
+    fields: {
+      form.blocks.firstWhere((b) => b.label == '件名').id: 'ログインできない',
+      form.blocks.firstWhere((b) => b.label == '重要度').id: 'high', // select / radio は options の value
+    },
     target: target,          // ピッカーの結果（任意）。form.allowTarget のときだけ送る
     custom: {'plan': 'pro'}, // context.custom（任意）
   );
