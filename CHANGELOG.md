@@ -1,3 +1,10 @@
+## 0.3.0
+
+- **必要な Flutter の下限を 3.47.5 から 3.50.2（Dart 3.14.2）に変更。**
+- **iOS の最低バージョンを 14.0 から 15.0 に変更。**
+- **Android は利用側アプリに Android Gradle Plugin 9 以上（組み込み Kotlin）が必要。**`play:integrity` を 1.6.0 に更新。
+- リポジトリの URL を `stargazy-xyz/feedpulse-flutter` に変更。
+
 ## 0.2.0
 
 - 送信に `context.app`（`version` / `build` / `environment` / `sdk`）を追加。`Feedpulse.configure` に任意の `appVersion` / `appBuild` / `environment` を追加（版は省略するとネイティブから自動取得）。`AppEnvironment` と `DevInsecureAttestor` に任意の引数 `appVersion` / `appBuild` を追加。

@@ -1,7 +1,7 @@
 # FeedPulse Flutter — エージェント向けガイド
 
 FeedPulse（Cloudflare Workers 上のフィードバック収集・配信 SaaS）の Flutter 向けクライアント。Flutter / Dart ベースのクロスプラットフォームアプリ。
-バックエンド API は `lv-kit/feedpulse-web` の `apps/ingest`（公開 API）。API の仕様変更はそちらを正とする。
+バックエンド API は `stargazy-xyz/feedpulse-web` の `apps/ingest`（公開 API）。API の仕様変更はそちらを正とする。
 
 定義されていないコマンドを推測で書かない。
 
@@ -28,7 +28,7 @@ dart pub publish --dry-run
 
 ## API 契約
 
-- 正本は `lv-kit/feedpulse-web` の `apps/ingest` と `packages/shared/src/native/fixtures/contract.json`。`test/fixtures/contract.json` はその複製で、`test/client_test.dart` がサーバーのモックとして読む
+- 正本は `stargazy-xyz/feedpulse-web` の `apps/ingest` と `packages/shared/src/native/fixtures/contract.json`。`test/fixtures/contract.json` はその複製で、`test/client_test.dart` がサーバーのモックとして読む
 - fixture をこのリポジトリで編集しない。API が変わるときは web 側を直してから複製を差し替える
 - 契約テストが落ちたら、テストや fixture を合わせて通すのではなく、web 側の契約との差を先に確認する
 
