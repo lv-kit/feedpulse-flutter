@@ -11,7 +11,7 @@ Feedpulse の Flutter SDK。ヘッドレス（UI・スクリーンショット�
 
 > **利用には Feedpulse への登録が必要。** SDK を使う前に <https://feedpulse.stargazy.xyz/> でアカウントを登録し、プロジェクトを作成して公開鍵（`pk_`）を発行する。さらに、プロジェクトに**アプリを登録**する（iOS: bundle ID と Apple Team ID、Android: package name と署名証明書の SHA-256）。未登録のアプリは `app_not_registered` になる。
 
-要件: Dart `^3.13.4` / Flutter `>=3.47.5`、iOS 14+、Android minSdk 23。
+要件: Dart `^3.14.2` / Flutter `>=3.50.2`、iOS 15+、Android minSdk 23。
 
 ```bash
 flutter pub add feedpulse
